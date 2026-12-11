@@ -1,3 +1,4 @@
+using System.CommandLine;
 using System.Diagnostics;
 using System.Text;
 using BoModdingSuite.Model;
@@ -7,6 +8,27 @@ namespace BoModdingSuite.Features;
 
 public static class Unbundle
 {
+    public static Argument<string?> HashtableArg { get; set; } = new ("hashtablePath")
+        { Description = "Location of the PTB file to convert to JSON." };
+    public static Argument<string?> OutputArg { get; set; } = new ("outputDir")
+        { Description = "Where to place the converted result. Finds vacant name in the same folder as input, if not provided.", Arity = ArgumentArity.ZeroOrOne};
+    
+    public static Command Construct()
+    {
+        //this is my first time using this library. Hopefully it doesn't end up enshittifying my app
+        
+        
+        var result = new Command("unbundle",
+            "Reads provided hashtable inside hashbundle, then appropriately unbundles all assets by copying into outputDir.")
+        {
+            HashtableArg,
+            OutputArg
+        };
+        result.SetAction(UnbundleFile);
+        return result;
+    }
+    
+    
     /*
      * TODO: Rewrite a lot of this and move it to .md, there is no reason for this to be a huge comment.
      * also when I wrote this initially, I had the wrong information on many parts. This is just wrong
@@ -52,12 +74,14 @@ public static class Unbundle
     public const string DefaultUnbundleDestination = "unbundled";
     
     
-    public static double? UnbundleFile(string? hashtablePath, string? outputDestination = null)
+    public static int UnbundleFile(ParseResult parseResult)
     {
         var stopwatch = new Stopwatch();
         stopwatch.Start();
         try
         {
+            var hashtablePath = parseResult.GetValue(HashtableArg);
+            var outputDestination = parseResult.GetValue(OutputArg);
             if (string.IsNullOrEmpty(hashtablePath))
             {
                 //try to find the hashtable in the current location
@@ -197,13 +221,13 @@ public static class Unbundle
             Program.LogLineTimed(stopwatch, "Making a copy of the hashtable in the output...");
             File.Copy(hashtablePath, Path.Join(outputDestination, HashTableName));
             Program.LogLineTimed(stopwatch, "Operation complete.");
-            return stopwatch.Elapsed.TotalSeconds;
+            return 0;
         }
         catch (Exception e)
         {
             Program.LogLineTimed(stopwatch, e.Message);
         }
 
-        return null;
+        return 1;
     }
 }

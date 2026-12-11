@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using BoModdingSuite.Util;
+using Newtonsoft.Json;
 
 namespace BoModdingSuite.Model.Ptb;
 
@@ -8,6 +9,7 @@ namespace BoModdingSuite.Model.Ptb;
 /// Stands for Phobic Tree Binary
 /// community members read it as Phobic Table Binary, but BO2 code refers to it as 'ptree'.
 /// </summary>
+[JsonConverter(typeof(PtbJsonConverter))]
 public class PtbNode
 {
     /// <summary>
@@ -117,7 +119,7 @@ public class PtbNode
         return result;
     }
 
-    public static PtbNode ReadPtb(Stopwatch stopwatch, string hashtablePath)
+    public static PtbNode ReadPtb(Stopwatch? stopwatch, string hashtablePath)
     {
         //I am using a single array to not have to needlessly create new ones each time new data is read
         byte[] buffer = new byte[1024];
@@ -133,7 +135,8 @@ public class PtbNode
         byte ptbVersion = buffer[0];
         if(ptbVersion != 1 && ptbVersion != 2)
             throw new InvalidOperationException("Unknown PTB version " + ptbVersion);
-        Program.LogLineTimed(stopwatch, "PTB Read: Identified version " + ptbVersion);
+        if(stopwatch != null)
+            Program.LogLineTimed(stopwatch, "PTB Read: Identified version " + ptbVersion);
 
         var result = new PtbNode()
         {

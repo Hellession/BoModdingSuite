@@ -10,6 +10,7 @@ The objective of this app is to greatly automate conversion and modding of these
 ## Current Capabilities
 - Can **unbundle video game hashbundles using PTB hashtables** to make them more readable
 - Can read Phobic Tree Binary files (PTB v1 and PTB v2).
+- Can **convert PTB files** of your choice to JSON
 
 # Installation
 Currently, releases aren't yet offered. You'll have to download and build the source code yourself, which will require the .NET 10 SDK.
@@ -29,12 +30,11 @@ Open a command line in the folder with the executable.
 ./BoModdingSuite unbundle [hashtablePath] [outputDir]
 # Example: ./BoModdingSuite unbundle "/home/user/.local/share/Steam/steamapps/common/Bounce On 2 Drallo's Demise/hashbundle/" /home/user/Documents/bo2extract
 
-# ⚠️ UNFINISHED AND DOESN'T YET WORK
 # To convert a PTB file into JSON:
-./BoModdingSuite ptbToJson <inputPtbPath> [outputPath] [-c|--compact] [-o|--overwrite]
+./BoModdingSuite ptbtojson <inputPtbPath> [outputPath] [-c|--compact] [-o|--overwrite]
 # Resulting JSON is beautified (formatted) by default. Provide the '-c' or '--compact' argument to not beautify it.
 # This command will avoid overwriting any file. If you are OK with it overwriting output files, provide the '-o' or '--overwrite' argument.
-# Example: ./BoModdingSuite ptbToJson /home/user/Documents/bo2extract/Content/keys.ptb /home/user/Documents/bo2extract/keys.json -o
+# Example: ./BoModdingSuite ptbtojson /home/user/Documents/bo2extract/Content/keys.ptb /home/user/Documents/bo2extract/keys.json -o
 ```
 
 # Building
@@ -50,8 +50,8 @@ Note: To make the app easier to ship to users and cleaner, properties were set i
 - [Spikeyy715](https://www.youtube.com/@spikeyy715) for his PTB python tool - used as reference
 
 # AI Usage
-None of this repo's code was written by an AI (at the moment), but an AI has been used for explaining some concepts used to the maintainer, like JsonConverter, single-file publishing and performance practices. 
+None of this repo's code was written by an AI (at the moment), but an AI has been used for explaining some concepts used to the maintainer, like JsonConverter, single-file publishing, a lot of the usage for System.CommandLine and performance practices. 
 
-Some of the code might have been based on examples provided by the AI (Claude).
+Some of the code has been based on examples provided by the AI (Claude).
 
 AI has also been used for figuring out formats that will be supported in the future (in particular, the .ptm map format).
