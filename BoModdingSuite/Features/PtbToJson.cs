@@ -103,6 +103,7 @@ public static class PtbToJson
         File.WriteAllText(outputPath, jsonStr);
     }
 
+    //TODO: Awkward place for a method used by different files
     public static string TryFindVacantNameFor(string fullPath, bool overwrite)
     {
         if ((!File.Exists(fullPath) || overwrite) && !Directory.Exists(fullPath))

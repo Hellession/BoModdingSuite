@@ -10,7 +10,7 @@ The objective of this app is to greatly automate conversion and modding of these
 ## Current Capabilities
 - Can **unbundle video game hashbundles using PTB hashtables** to make them more readable
 - Can read Phobic Tree Binary files (PTB v1 and PTB v2).
-- Can **convert PTB files** of your choice to JSON
+- Can **convert PTB files** of your choice to JSON, as well as convert compatible PTB files back
 
 # Installation
 Currently, releases aren't yet offered. You'll have to download and build the source code yourself, which will require the .NET 10 SDK.
@@ -35,6 +35,11 @@ Open a command line in the folder with the executable.
 # Resulting JSON is beautified (formatted) by default. Provide the '-c' or '--compact' argument to not beautify it.
 # This command will avoid overwriting any file. If you are OK with it overwriting output files, provide the '-o' or '--overwrite' argument.
 # Example: ./BoModdingSuite ptbtojson /home/user/Documents/bo2extract/Content/keys.ptb /home/user/Documents/bo2extract/keys.json -o
+
+# To convert a JSON file into PTB:
+./BoModdingSuite jsontoptb <inputJsonPath> [outputPath] [-o|--overwrite]
+# This command will avoid overwriting any file. If you are OK with it overwriting output files, provide the '-o' or '--overwrite' argument.
+# Example: ./BoModdingSuite jsontoptb /home/user/Documents/bo2extract/keys_modified.json /home/user/Documents/bo2extract/Content/keys.ptb -o
 ```
 
 # Building

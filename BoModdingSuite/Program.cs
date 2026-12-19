@@ -18,7 +18,7 @@ public static class Program
     
     public static int Main(string[] args)
     {
-        var rootCmd = new RootCommand("Bounce On Modding Suite tool. If you wish to learn more about each command, you can use the --help option with each command!") { Unbundle.Construct(), PtbToJson.Construct() };
+        var rootCmd = new RootCommand("Bounce On Modding Suite tool. If you wish to learn more about each command, you can use the --help option with each command!") { Unbundle.Construct(), PtbToJson.Construct(), JsonToPtb.Construct() };
         
         return rootCmd.Parse(args).Invoke();
     }

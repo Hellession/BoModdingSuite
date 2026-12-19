@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Numerics;
 using System.Text;
 using BoModdingSuite.Util;
 using Newtonsoft.Json;
@@ -146,5 +147,113 @@ public class PtbNode
         result.Read(fs, buffer);
         //Encoding.ASCII.GetString() <--- use this later
         return result;
+    }
+    
+    public static void WriteVarInt(FileStream fs, byte[] buffer, int number)
+    {
+        int length = 0;
+        for (var totalBits = 32 - BitOperations.LeadingZeroCount((uint)number);
+             totalBits > 0;
+             totalBits -= 7)
+        {
+            if (totalBits < 8)
+            {
+                buffer[length] = (byte)(number & 0x7F);
+                length++;
+                continue;
+            }
+            var shiftAmount = ((totalBits - 1) / 7) * 7;
+            buffer[length] = (byte)(((number >> shiftAmount) & 0x7F) | 0x80);
+            length++;
+        }
+        
+        fs.Write(buffer, 0, length);
+    }
+
+    /// <summary>
+    /// NOTE: You must have written the LENGTH first before calling this. This method doesn't write LENGTH.
+    /// </summary>
+    public static void WriteString(Stopwatch? stopwatch, FileStream fs, byte[] buffer, string inputStr)
+    {
+        for(var i=0;i<inputStr.Length;i++)
+        {
+            var chara = inputStr[i];
+            if(chara > 255)
+            {
+                if(stopwatch != null)
+                    Program.LogLineTimed(stopwatch, $"PTB Write WARN: Non-ASCII character detected and will be truncated at pos {i+1} in string \"{inputStr}\"");
+            }
+            buffer[i] = (byte) chara;
+        }
+        fs.Write(buffer, 0, inputStr.Length);
+    }
+
+    public void Write(Stopwatch? stopwatch, FileStream fs, byte[] buffer)
+    {
+        switch (Type)
+        {
+            case PtbNodeType.Null:
+                buffer[0] = 0x80;
+                Length = 0;
+                break;
+            case PtbNodeType.Value:
+                buffer[0] = 0x90;
+                Length = Value?.Length ?? 0;
+                break;
+            case PtbNodeType.Object:
+                buffer[0] = 0xA0;
+                Length = Children?.Count ?? 0;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+        //NOTE: If length of the child in the flag is exactly 15, it will STILL need a varint afterwards.
+        //NOTE: Length has to be aligned with the value type, so it's been aligned above.
+        if (Length >= 15)
+            buffer[0] = (byte)(buffer[0] | 0x0F);
+        else
+            buffer[0] = (byte)(buffer[0] | Length);
+        fs.Write(buffer, 0, 1);
+        if(Length >= 15)
+            WriteVarInt(fs, buffer, Length);
+        if (Type == PtbNodeType.Null)
+            return;
+        if (Type == PtbNodeType.Value)
+        {
+            if(Value == null)
+                throw new InvalidOperationException($"PTB Node is Value type, but its value is null (stream position {fs.Position}). Node name: {Name}");
+            WriteString(stopwatch, fs, buffer, Value);
+            return;
+        }
+        if(Children == null)
+            throw new InvalidOperationException($"PTB Node is Object type, but its children are null (stream position {fs.Position}). Node name: {Name}");
+        //Type is Object atp
+        foreach (var child in Children)
+        {
+            if (child.Name != null)
+            {
+                WriteVarInt(fs, buffer, child.Name.Length);
+                WriteString(stopwatch, fs, buffer, child.Name);
+            }
+            child.Write(stopwatch, fs, buffer);
+        }
+    }
+
+    /// <summary>
+    /// WILL overwrite the file btw.
+    /// </summary>
+    public static void WritePtb(Stopwatch? stopwatch, PtbNode root, string target)
+    {
+        byte[] buffer = new byte[1024];
+        using FileStream fs = File.Open(target, FileMode.Create);
+        buffer[0] = 0x50;
+        buffer[1] = 0x54;
+        buffer[2] = 0x42;
+        buffer[3] = 2;
+        fs.Write(buffer, 0, 4);
+        root.Write(stopwatch, fs, buffer);
+        
+        if(stopwatch != null)
+            Program.LogLineTimed(stopwatch, $"PTB Write: Written {fs.Position} bytes");
     }
 }
